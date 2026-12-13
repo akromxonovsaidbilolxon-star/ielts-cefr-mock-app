@@ -4,6 +4,7 @@ import { Field, Select, TextInput } from '../components/Field';
 import { FileField } from '../components/FileField';
 import { Stepper } from '../components/Stepper';
 import { AgreementStep } from '../components/AgreementStep';
+import { SecureDigitsInput } from '../components/SecureDigitsInput';
 import { useAuth } from '../lib/auth';
 import { useApplication } from '../lib/useApplication';
 import { US_STATES, LEGAL_DOCUMENTS, type Agreement, type Application, type WorkAuthType } from '../lib/types';
@@ -12,7 +13,6 @@ import {
   isApplicationComplete,
   type FieldErrors,
 } from '../lib/validation';
-import { maskSSN } from '../lib/format';
 
 const STEPS = [
   'Personal',
@@ -35,7 +35,7 @@ export function Onboarding() {
   const navigate = useNavigate();
   const location = useLocation();
   const initialStep = (location.state as { step?: number } | null)?.step ?? 0;
-  const { app, update } = useApplication(user?.id);
+  const { app, update, loadError, saveError } = useApplication(user?.id);
   const [step, setStep] = useState(initialStep);
   const [errors, setErrors] = useState<FieldErrors>({});
   const [submitMsg, setSubmitMsg] = useState<string | null>(null);
@@ -45,6 +45,7 @@ export function Onboarding() {
     [app],
   );
 
+  if (loadError) return <div className="alert alert--error">{loadError}</div>;
   if (!app || !user) return <p className="muted">Loading your application…</p>;
 
   const locked = app.status === 'submitted' || app.status === 'in_review' || app.status === 'approved';
@@ -120,6 +121,7 @@ export function Onboarding() {
         </div>
       )}
       {submitMsg && <div className="alert alert--error">{submitMsg}</div>}
+      {saveError && <div className="alert alert--error">{saveError}</div>}
 
       <fieldset disabled={locked} className="fieldset-reset">
         <section className="card">
@@ -139,16 +141,8 @@ export function Onboarding() {
                 <Field label="Phone" error={e.phone}>
                   <TextInput invalid={!!e.phone} type="tel" value={p.phone} onChange={(ev) => setSection('personal', { phone: ev.target.value })} />
                 </Field>
-                <Field label="Social Security Number (SSN)" required error={e.ssn} hint={p.ssn ? `Stored as ${maskSSN(p.ssn)}` : 'Enter 9 digits. Hidden on screen after entry.'}>
-                  <TextInput
-                    invalid={!!e.ssn}
-                    type="password"
-                    inputMode="numeric"
-                    autoComplete="off"
-                    maxLength={11}
-                    value={p.ssn}
-                    onChange={(ev) => setSection('personal', { ssn: ev.target.value })}
-                  />
+                <Field label="Social Security Number (SSN)" required error={e.ssn} hint={p.ssnLast4 ? `On file: •••-••-${p.ssnLast4}. Type a new number to replace it.` : 'Enter 9 digits. Only the last 4 are stored.'}>
+                  <SecureDigitsInput kind="ssn" invalid={!!e.ssn} last4={p.ssnLast4} onCommit={(v) => setSection('personal', { ssnLast4: v })} />
                 </Field>
               </div>
               <FileField
@@ -279,8 +273,8 @@ export function Onboarding() {
                 <Field label="Routing number" required error={e.routing} hint="9-digit ABA routing number">
                   <TextInput invalid={!!e.routing} inputMode="numeric" maxLength={9} value={b.routing} onChange={(ev) => setSection('bank', { routing: ev.target.value })} />
                 </Field>
-                <Field label="Account number" required error={e.account}>
-                  <TextInput invalid={!!e.account} type="password" inputMode="numeric" autoComplete="off" value={b.account} onChange={(ev) => setSection('bank', { account: ev.target.value })} />
+                <Field label="Account number" required error={e.account} hint={b.accountLast4 ? `On file: •••• ${b.accountLast4}. Type a new number to replace it.` : 'Only the last 4 digits are stored.'}>
+                  <SecureDigitsInput kind="account" invalid={!!e.account} last4={b.accountLast4} onCommit={(v) => setSection('bank', { accountLast4: v })} />
                 </Field>
               </div>
             </>

@@ -86,13 +86,13 @@ export function Dashboard() {
         <h2>Saved details</h2>
         <dl className="kv">
           <dt>Name</dt><dd>{app.personal.fullName || '—'}</dd>
-          <dt>SSN</dt><dd>{app.personal.ssn ? maskSSN(app.personal.ssn) : '—'}</dd>
+          <dt>SSN</dt><dd>{app.personal.ssnLast4 ? maskSSN(app.personal.ssnLast4) : '—'}</dd>
           <dt>CDL number</dt><dd>{app.cdl.licenseNumber || '—'}</dd>
           <dt>Company</dt><dd>{app.company.name || '—'}</dd>
           <dt>EIN</dt><dd>{app.company.ein || '—'}</dd>
           <dt>Bank</dt><dd>{app.bank.name || '—'}</dd>
           <dt>Routing</dt><dd>{app.bank.routing ? maskRouting(app.bank.routing) : '—'}</dd>
-          <dt>Account</dt><dd>{app.bank.account ? maskAccount(app.bank.account) : '—'}</dd>
+          <dt>Account</dt><dd>{app.bank.accountLast4 ? maskAccount(app.bank.accountLast4) : '—'}</dd>
         </dl>
       </section>
 

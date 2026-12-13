@@ -31,6 +31,11 @@ export function Layout() {
           <NavLink to="/onboarding" className="topnav__link">
             My Application
           </NavLink>
+          {user?.role === 'admin' && (
+            <NavLink to="/admin" className="topnav__link">
+              Owner Dashboard
+            </NavLink>
+          )}
         </nav>
 
         <div className="topbar__user">
@@ -52,7 +57,7 @@ export function Layout() {
         <TruckIcon width={16} height={16} />
         <span>
           Silk Road LLC · Carrier driver onboarding portal. Your documents are
-          stored locally on this device for this demo build.
+          stored securely and only visible to you and the company owner.
         </span>
       </footer>
     </div>

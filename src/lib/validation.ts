@@ -13,8 +13,7 @@ export function validatePersonal(a: Application): FieldErrors {
   if (!EMAIL_RE.test(a.personal.email)) e.email = 'Enter a valid email address.';
   if (a.personal.phone && a.personal.phone.replace(/\D/g, '').length < 7)
     e.phone = 'Enter a valid phone number.';
-  const ssn = a.personal.ssn.replace(/\D/g, '');
-  if (ssn.length !== 9) e.ssn = 'SSN must be 9 digits.';
+  if (!/^\d{4}$/.test(a.personal.ssnLast4)) e.ssn = 'Enter your 9-digit SSN.';
   if (!a.personal.ssnCard) e.ssnCard = 'Upload a copy of your SSN card or document.';
   return e;
 }
@@ -62,8 +61,7 @@ export function validateBank(a: Application): FieldErrors {
   if (!a.bank.name.trim()) e.name = 'Bank name is required.';
   const routing = a.bank.routing.replace(/\D/g, '');
   if (routing.length !== 9) e.routing = 'Routing number must be 9 digits.';
-  const account = a.bank.account.replace(/\D/g, '');
-  if (account.length < 4) e.account = 'Enter a valid account number.';
+  if (!/^\d{4}$/.test(a.bank.accountLast4)) e.account = 'Enter a valid account number.';
   return e;
 }
 

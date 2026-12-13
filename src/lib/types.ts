@@ -29,7 +29,7 @@ export interface PersonalInfo {
   dob: string; // YYYY-MM-DD
   email: string;
   phone: string;
-  ssn: string; // full SSN entered by the driver (masked in the UI)
+  ssnLast4: string; // only the last 4 digits are ever stored
   ssnCard: FileMeta | null;
 }
 
@@ -66,7 +66,7 @@ export interface CompanyInfo {
 export interface BankInfo {
   name: string;
   routing: string;
-  account: string;
+  accountLast4: string; // only the last 4 digits are ever stored
 }
 
 export type ApplicationStatus =
@@ -102,14 +102,6 @@ export interface Application {
   submittedAt: string | null;
 }
 
-export interface Account {
-  id: string;
-  email: string;
-  name: string;
-  passwordHash: string;
-  createdAt: string;
-}
-
 export const US_STATES = [
   'AL', 'AK', 'AZ', 'AR', 'CA', 'CO', 'CT', 'DE', 'FL', 'GA', 'HI', 'ID', 'IL',
   'IN', 'IA', 'KS', 'KY', 'LA', 'ME', 'MD', 'MA', 'MI', 'MN', 'MS', 'MO', 'MT',
@@ -121,7 +113,7 @@ export function emptyApplication(userId: string): Application {
   const now = new Date().toISOString();
   return {
     userId,
-    personal: { fullName: '', dob: '', email: '', phone: '', ssn: '', ssnCard: null },
+    personal: { fullName: '', dob: '', email: '', phone: '', ssnLast4: '', ssnCard: null },
     cdl: {
       licenseNumber: '',
       issuingState: '',
@@ -142,7 +134,7 @@ export function emptyApplication(userId: string): Application {
       state: '',
       zip: '',
     },
-    bank: { name: '', routing: '', account: '' },
+    bank: { name: '', routing: '', accountLast4: '' },
     agreements: {
       company: { signed: false, signerName: '', signature: null, signedAt: null },
       lease: { signed: false, signerName: '', signature: null, signedAt: null },

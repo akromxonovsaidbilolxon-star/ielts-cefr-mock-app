@@ -11,16 +11,12 @@ export async function sha256(text: string): Promise<string> {
     .join('');
 }
 
-export function maskSSN(ssn: string): string {
-  const digits = ssn.replace(/\D/g, '');
-  if (digits.length < 4) return ssn ? '•••-••-••' + ssn.slice(-1) : '';
-  return '•••-••-' + digits.slice(-4);
+export function maskSSN(last4: string): string {
+  return last4 ? `•••-••-${last4}` : '';
 }
 
-export function maskAccount(account: string): string {
-  const digits = account.replace(/\D/g, '');
-  if (digits.length <= 4) return '•'.repeat(digits.length);
-  return '•'.repeat(digits.length - 4) + digits.slice(-4);
+export function maskAccount(last4: string): string {
+  return last4 ? `•••• ${last4}` : '';
 }
 
 export function maskRouting(routing: string): string {

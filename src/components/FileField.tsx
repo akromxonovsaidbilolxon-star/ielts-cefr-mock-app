@@ -1,7 +1,8 @@
 import { useEffect, useRef, useState } from 'react';
-import { getFileUrl, putFile, deleteFile } from '../lib/db';
+import { deleteDocument, getDocumentUrl, uploadDocument } from '../lib/db';
 import { formatBytes, uid } from '../lib/format';
 import type { FileMeta } from '../lib/types';
+import { useAuth } from '../lib/auth';
 import { DocIcon, EyeIcon, TrashIcon, UploadIcon } from './Icons';
 
 const MAX_BYTES = 15 * 1024 * 1024; // 15 MB
@@ -21,6 +22,7 @@ export function FileField({
   hint?: string;
   required?: boolean;
 }) {
+  const { user } = useAuth();
   const inputRef = useRef<HTMLInputElement>(null);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
@@ -29,7 +31,7 @@ export function FileField({
   useEffect(() => {
     let active = true;
     if (value) {
-      getFileUrl(value.id).then((url) => {
+      getDocumentUrl(value.id).then((url) => {
         if (active) setPreviewUrl(url);
       });
     } else {
@@ -42,7 +44,7 @@ export function FileField({
 
   async function handleFiles(files: FileList | null) {
     const file = files?.[0];
-    if (!file) return;
+    if (!file || !user) return;
     setError(null);
 
     const isImage = file.type.startsWith('image/');
@@ -58,20 +60,18 @@ export function FileField({
 
     setBusy(true);
     try {
-      // Replace any previous file to avoid orphaned blobs.
-      if (value) await deleteFile(value.id);
-      const id = uid();
-      await putFile(id, file);
-      onChange({ id, name: file.name, type: file.type, size: file.size });
+      const meta = await uploadDocument(user.id, file, uid());
+      if (value) await deleteDocument(value.id);
+      onChange(meta);
     } catch {
-      setError('Could not save the file. Please try again.');
+      setError('Could not upload the file. Please try again.');
     } finally {
       setBusy(false);
     }
   }
 
   async function handleRemove() {
-    if (value) await deleteFile(value.id);
+    if (value) await deleteDocument(value.id);
     onChange(null);
   }
 
@@ -92,7 +92,7 @@ export function FileField({
           disabled={busy}
         >
           <UploadIcon width={22} height={22} />
-          <span>{busy ? 'Saving…' : 'Click to upload'}</span>
+          <span>{busy ? 'Uploading…' : 'Click to upload'}</span>
           <small>JPG, PNG or PDF · up to 15 MB</small>
         </button>
       ) : (
@@ -109,20 +109,11 @@ export function FileField({
             <span className="filecard__size">{formatBytes(value.size)}</span>
             <div className="filecard__actions">
               {previewUrl && (
-                <a
-                  className="btn btn--ghost btn--sm"
-                  href={previewUrl}
-                  target="_blank"
-                  rel="noreferrer"
-                >
+                <a className="btn btn--ghost btn--sm" href={previewUrl} target="_blank" rel="noreferrer">
                   <EyeIcon width={15} height={15} /> View
                 </a>
               )}
-              <button
-                type="button"
-                className="btn btn--ghost btn--sm btn--danger"
-                onClick={handleRemove}
-              >
+              <button type="button" className="btn btn--ghost btn--sm btn--danger" onClick={handleRemove}>
                 <TrashIcon width={15} height={15} /> Remove
               </button>
             </div>
