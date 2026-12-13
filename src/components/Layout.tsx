@@ -1,6 +1,6 @@
 import { NavLink, Outlet, useNavigate } from 'react-router-dom';
 import { useAuth } from '../lib/auth';
-import { Logo, UserIcon, TruckIcon } from './Icons';
+import { UserIcon, TruckIcon } from './Icons';
 
 export function Layout() {
   const { user, signOut } = useAuth();
@@ -15,9 +15,7 @@ export function Layout() {
     <div className="app-shell">
       <header className="topbar">
         <NavLink to="/" className="brand">
-          <span className="brand__mark">
-            <Logo width={22} height={22} />
-          </span>
+          <img className="brand__logo" src="./silkroad-logo.png" alt="Silk Road LLC logo" />
           <span className="brand__text">
             <strong>Silk Road LLC</strong>
             <small>Driver Onboarding</small>

@@ -1,6 +1,6 @@
 import { Link, Navigate } from 'react-router-dom';
 import { useAuth } from '../lib/auth';
-import { CheckIcon, ShieldIcon, TruckIcon, DocIcon, PenIcon } from '../components/Icons';
+import { CheckIcon, ShieldIcon, DocIcon, PenIcon } from '../components/Icons';
 
 export function Landing() {
   const { user, ready } = useAuth();
@@ -25,8 +25,8 @@ export function Landing() {
             </Link>
           </div>
         </div>
-        <div className="hero__panel" aria-hidden>
-          <TruckIcon width={64} height={64} />
+        <div className="hero__panel">
+          <img className="hero__logo" src="./silkroad-logo.png" alt="Silk Road LLC — Safe · Reliable · On Time" />
           <ul>
             <li><CheckIcon width={16} height={16} /> CDL front &amp; back</li>
             <li><CheckIcon width={16} height={16} /> Medical certificate</li>
