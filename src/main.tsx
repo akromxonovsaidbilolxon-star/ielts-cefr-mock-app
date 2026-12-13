@@ -1,20 +1,16 @@
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
-import { HashRouter } from 'react-router-dom';
+import { BrowserRouter } from 'react-router-dom';
 import App from './App';
-import { AuthProvider } from './auth/AuthProvider';
-import { registerServiceWorker } from './lib/registerServiceWorker';
+import { AuthProvider } from './lib/auth';
 import './index.css';
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>
-    <HashRouter>
+    <BrowserRouter>
       <AuthProvider>
         <App />
       </AuthProvider>
-    </HashRouter>
+    </BrowserRouter>
   </StrictMode>,
 );
-
-// Makes the app installable on Android and iOS; a no-op in development.
-registerServiceWorker();
